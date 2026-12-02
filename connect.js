@@ -71,7 +71,8 @@ function readSpec(params) {
     if (!/^[A-Z][A-Z0-9_]{1,63}$/.test(name) || typeof label !== "string" || label.length > 40 || !KINDS.has(kind)) return null;
   }
   const note = typeof spec.note === "string" ? spec.note.slice(0, 200) : "";
-  return { service, ticket, publicKey, title: spec.title, fields: spec.fields, note };
+  // l: 로그인하는 연결(머리글 '○○ 로그인'), o: 화면 아래 '다른 방법으로 로그인'(2026-12-02 연결 흐름 하나로 합치기)
+  return { service, ticket, publicKey, title: spec.title, fields: spec.fields, note, login: spec.l === 1, other: spec.o === 1 };
 }
 
 // Telegram 앱과 통신한다(공식 미니 앱 스크립트가 하는 일 중 필요한 부분만).
@@ -97,20 +98,29 @@ function cleanValue(kind, value) {
   return kind === "password" ? trimmed.replace(/\s+/g, "") : trimmed;
 }
 
+async function sendSealed(spec, payload) {
+  const data = await seal(spec.publicKey, payload);
+  if (data.length > MAX_DATA) throw new Error("입력이 너무 길어요.");
+  if (!postEvent("web_app_data_send", { data })) throw new Error("Telegram 안에서 열어야 보낼 수 있어요.");
+}
+
 function start() {
   const form = document.getElementById("form");
   const problem = document.getElementById("problem");
   const error = document.getElementById("error");
   const button = document.getElementById("send");
+  const other = document.getElementById("other");
   const spec = readSpec(new URLSearchParams(window.location.search));
   if (!spec) {
-    problem.textContent = "이 화면은 Telegram에서 아로가 보낸 [입력 화면 열기] 버튼으로 열어 주세요.";
+    problem.textContent = "이 화면은 Telegram에서 아로가 보낸 [로그인 화면 열기] 버튼으로 열어 주세요.";
     problem.hidden = false;
     return;
   }
   postEvent("web_app_ready", {});
   postEvent("web_app_expand", {});
-  document.getElementById("title").textContent = `${spec.title} 연결`;
+  // 넘겨받기 화면(takeover.html)과 같은 머리글: 굵은 줄은 할 일, 흐린 줄은 상태
+  document.getElementById("reason").textContent = spec.login ? `${spec.title} 로그인` : `${spec.title} 연결`;
+  button.textContent = spec.login ? "로그인" : "연결하기";
   document.getElementById("note").textContent = spec.note;
   const holder = document.getElementById("fields");
   const inputs = [];
@@ -130,6 +140,21 @@ function start() {
     inputs.push({ name, label, kind, input });
   });
   form.hidden = false;
+  if (spec.other) {
+    // 네이버로·직접 로그인 같은 다른 방법: 아로가 사이트 로그인 화면에 있는 방법을 대화방에 버튼으로 보낸다.
+    other.hidden = false;
+    other.addEventListener("click", async () => {
+      error.hidden = true;
+      other.disabled = true;
+      try {
+        await sendSealed(spec, { s: spec.service, t: spec.ticket, m: "other" });
+      } catch (failure) {
+        error.textContent = failure instanceof Error ? failure.message : "보내지 못했어요.";
+        error.hidden = false;
+        other.disabled = false;
+      }
+    });
+  }
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     error.hidden = true;
@@ -146,9 +171,7 @@ function start() {
     }
     button.disabled = true;
     try {
-      const data = await seal(spec.publicKey, { s: spec.service, t: spec.ticket, v: values });
-      if (data.length > MAX_DATA) throw new Error("입력이 너무 길어요.");
-      if (!postEvent("web_app_data_send", { data })) throw new Error("Telegram 안에서 열어야 보낼 수 있어요.");
+      await sendSealed(spec, { s: spec.service, t: spec.ticket, v: values });
       for (const { input } of inputs) input.value = "";
     } catch (failure) {
       error.textContent = failure instanceof Error ? failure.message : "보내지 못했어요.";

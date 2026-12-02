@@ -23,8 +23,12 @@ body {
   color: var(--fg);
   font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
 }
-main { max-width: 480px; margin: 0 auto; padding: 20px 16px 32px; }
-h1 { font-size: 20px; margin: 0 0 8px; }
+/* 머리글은 넘겨받기 화면(takeover.css)과 같다: 굵은 줄은 할 일, 흐린 줄은 상태 */
+header { padding: 10px 16px; border-bottom: 1px solid var(--line); }
+header p { margin: 0; }
+#reason { font-weight: 600; font-size: 16px; color: var(--fg); }
+#status { color: var(--muted); font-size: 13px; }
+main { max-width: 480px; margin: 0 auto; padding: 8px 16px 32px; }
 p { margin: 0 0 16px; color: var(--muted); }
 label { display: block; font-weight: 600; margin: 16px 0 6px; }
 input {
@@ -51,3 +55,11 @@ button {
 button:disabled { opacity: 0.6; }
 .note { font-size: 14px; margin-top: 16px; }
 .error { color: var(--error); }
+button.quiet {
+  margin-top: 12px;
+  padding: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  background: transparent;
+  color: var(--accent);
+}

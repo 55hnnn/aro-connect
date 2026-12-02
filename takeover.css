@@ -26,9 +26,10 @@ body {
   color: var(--fg);
   font: 15px/1.4 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
 }
-header { padding: 8px 12px; border-bottom: 1px solid var(--line); }
+/* 머리글은 입력 화면(connect.css)과 같다: 굵은 줄은 할 일, 흐린 줄은 상태 */
+header { padding: 10px 16px; border-bottom: 1px solid var(--line); }
 header p { margin: 0; }
-#reason { font-weight: 600; }
+#reason { font-weight: 600; font-size: 16px; color: var(--fg); }
 #status { color: var(--muted); font-size: 13px; }
 main { flex: 1; overflow: auto; -webkit-overflow-scrolling: touch; }
 #screen {
