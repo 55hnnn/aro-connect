@@ -11,7 +11,7 @@ const FROM_PHONE = 1;
 const FROM_PC = 2;
 const KIND_JSON = 0x10;
 const KIND_FRAME = 0x20;
-const HOST = /^[a-z0-9-]{1,63}\.trycloudflare\.com$/;
+const HOST = /^[a-z0-9-]{1,63}\.(?:ngrok-free\.(?:app|dev)|trycloudflare\.com)$/;
 const TAP_SLOP = 10;
 // 끄는 동안 손가락 위치를 보내는 간격(PC는 1초에 입력 20개까지 받는다)
 const MOVE_MS = 60;
